@@ -40,11 +40,25 @@ armhf) echo "ARM detected, ignoring some configs" ;;
 esac
 
 echo "* starship.."
-curl -fsSL https://starship.rs/install.sh | sh -s -- -y || exit 100
 mkdir -p "${HOME}/.config" || exit 100
 sudo mkdir -p "/root/.config" || exit 100
 cp "${SCRIPT_DIR}/starship/starship.toml" "${HOME}/.config/starship.toml" || exit 100
 sudo cp "${SCRIPT_DIR}/starship/starship.toml" "/root/.config/starship.toml" || exit 100
+
+installed_starship=""
+if command -v starship >/dev/null 2>&1; then
+  installed_starship="$(starship --version | awk 'NR==1 { print $2 }')"
+fi
+latest_starship_url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/starship/starship/releases/latest || true)"
+latest_starship="${latest_starship_url##*/v}"
+
+if [[ -n "$installed_starship" && -n "$latest_starship" && "$installed_starship" == "$latest_starship" ]]; then
+  echo "starship (${installed_starship}) is already up to date"
+elif [[ -z "$latest_starship" && -n "$installed_starship" ]]; then
+  echo "Warning: could not check latest starship release; keeping ${installed_starship}"
+else
+  curl -fsSL https://starship.rs/install.sh | sh -s -- -y || exit 100
+fi
 
 echo "* fonts.."
 mkdir -p "${HOME}/.local/share/fonts" || exit 100
