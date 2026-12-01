@@ -49,7 +49,7 @@ export ZSH="${HOME}/.oh-my-zsh"
 # DISABLE_AUTO_TITLE="true"
 
 # Uncomment the following line to enable command auto-correction.
-ENABLE_CORRECTION="true"
+# ENABLE_CORRECTION="true"
 
 # Uncomment the following line to display red dots whilst waiting for completion.
 COMPLETION_WAITING_DOTS="true"
@@ -118,6 +118,7 @@ source $ZSH/oh-my-zsh.sh
 # export ARCHFLAGS="-arch x86_64"
 
 # Remove older command from the history if a duplicate is to be added.
+setopt CORRECT
 setopt HIST_IGNORE_ALL_DUPS
 setopt NULL_GLOB
 unsetopt PROMPT_SP
@@ -163,13 +164,8 @@ bindkey '^h' _change_dir
 zle -N _reverse_search
 bindkey '^r' _reverse_search
 
-# FIXES! DO NOT CHANGE
-alias man='nocorrect man '
-alias mv='nocorrect mv '
-alias mv='nocorrect cp '
-alias mysql='nocorrect mysql '
-alias mkdir='nocorrect mkdir '
-alias sudo='nocorrect sudo '
+# Allow alias expansion after sudo (safe with setopt CORRECT, no nocorrect aliases)
+alias sudo='sudo '
 if [[ -f /usr/bin/batcat ]]; then
   alias bat='batcat'
 fi
