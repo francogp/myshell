@@ -149,13 +149,19 @@ export PATH
 [[ -f "${HOME}/.myshell/mods/language.sh" ]] && source "${HOME}/.myshell/mods/language.sh"
 
 _change_dir() {
-  dirtomove=$(ls | fzf)
-  cd "$dirtomove"
+  local dirtomove
+  dirtomove=$(find . -maxdepth 1 -mindepth 1 -type d -printf '%f\n' 2>/dev/null | sort | fzf)
+  if [[ -n "$dirtomove" ]]; then
+    cd -- "$dirtomove"
+  fi
 }
 
 _reverse_search() {
-  local selected_command=$(fc -rnl 1 | fzf)
-  LBUFFER=$selected_command
+  local selected_command
+  selected_command=$(fc -rnl 1 | fzf)
+  if [[ -n "$selected_command" ]]; then
+    LBUFFER="$selected_command"
+  fi
 }
 
 zle -N _change_dir
@@ -171,9 +177,8 @@ if [[ -f /usr/bin/batcat ]]; then
 fi
 
 # CUSTOM ALIASES
-architecture=$(dpkg --print-architecture)
-case $architecture in
-armhf) echo "ARM detecterd, ignoring some configs" ;;
+case "$CPUTYPE" in
+arm|armv7*) echo "ARM detected, ignoring some configs" ;;
 *) alias ls='lsd' ;;
 esac
 
@@ -188,7 +193,16 @@ alias pshell='cd ~/.myshell && git reset --hard && git pull && bash ~/.myshell/u
 alias publicip='dig +short myip.opendns.com @resolver1.opendns.com'
 
 # find out which distribution we are running on
-_distro=$(awk '/^ID=/' /etc/*-release | awk -F'=' '{ print tolower($2) }')
+_distro=""
+if [[ -r /etc/os-release ]]; then
+  local _k _v
+  while IFS='=' read -r _k _v; do
+    if [[ "$_k" == "ID" ]]; then
+      _distro="${${_v//\"/}:l}"
+      break
+    fi
+  done < /etc/os-release
+fi
 
 # update alias
 case $_distro in
@@ -231,6 +245,7 @@ function set_win_title() {
 precmd_functions+=(set_win_title)
 
 function free_space() {
+  unset FREE_SPACE_RED FREE_SPACE_YELLOW FREE_SPACE_GREEN
   FREE_SPACE="$(df --output=pcent . | sed 1d | awk '{ print (substr($1, 1, length($1)-1)) }')"
   if [[ $FREE_SPACE -gt 95 ]]; then
     export FREE_SPACE_RED="$FREE_SPACE%"

@@ -1,9 +1,8 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # https://github.com/kevinkhill/dpkg-github
 
-set -e
-#set -x
+set -euo pipefail
 
 reset="\033[0m"
 red="\033[0;31m"
@@ -15,10 +14,17 @@ blue="\033[1;36m"
 
 silent=false
 arch="amd64"
-deb_list="$HOME/.dpkg-github"
+cleanup_temp=false
 temp_dir="/tmp/dpkg-github"
 
-(mkdir -p "$temp_dir" && cd "$temp_dir") || exit 1
+cleanup() {
+    if [[ "$cleanup_temp" == "true" && -d "$temp_dir" ]]; then
+        rm -rf -- "$temp_dir"
+    fi
+}
+trap cleanup EXIT
+
+mkdir -p "$temp_dir" || exit 1
 
 function out() {
     if ! $silent; then
@@ -76,18 +82,32 @@ function download_latest_deb() {
 function install_from_github() {
     out "${yellow}Fetching .deb for ${1}${reset}"
 
-    path_to_deb="$(download_latest_deb "$1")"
-    deb_provides="$(dpkg-deb -f "$path_to_deb" Provides)"
+    temp_dir="$(mktemp -d)"
+    cleanup_temp=true
 
-    if [[ "$(command -v $deb_provides)" ]]; then
-        out "${yellow}Package providing '$deb_provides' is installed${reset}"
-    else
-        sudo dpkg -i "$path_to_deb"
+    local url
+    url="$(get_latest_release_url "$1")" || return 1
+
+    local filename="${url##*/}"
+    local pkg_name="${filename%%_*}"
+    local packver="${filename%_*}"
+    local latest_ver="${packver#*_}"
+    local installed_ver
+    installed_ver="$(dpkg-query -W -f='${Version}' "$pkg_name" 2>/dev/null || true)"
+
+    if [[ -n "$installed_ver" ]] && dpkg --compare-versions "$installed_ver" ge "$latest_ver"; then
+        out "${green}${pkg_name} (${installed_ver}) is already up to date${reset}"
+        return 0
     fi
+
+    local path_to_deb
+    path_to_deb="$(download_latest_deb "$1")" || return 1
+    sudo dpkg -i "$path_to_deb"
 }
 
 function get_latest_deb_version() {
-    local url="$(get_latest_release_url "$1")"
+    local url
+    url="$(get_latest_release_url "$1")" || return 1
     local filename="${url##*/}"
     local packver="${filename%_*}"
 

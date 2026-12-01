@@ -5,7 +5,7 @@ if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]:
 # 1) INSTALL powershell from microsoft store!
 # 2) install nerdfonts!
 
-choco upgrade all -y
+choco upgrade starship nerd-fonts-JetBrainsMono nano fzf -y
 Update-Module
 
 New-Item -Path (Split-Path -Path $PROFILE) -type "directory" -Force;

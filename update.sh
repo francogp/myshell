@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 
+set -euo pipefail
+
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
+font_tmp=""
+trap 'rm -rf -- "${font_tmp}"' EXIT
 
 echo "**** Updating ... ****"
 
@@ -17,34 +21,43 @@ rsync -ahzc "${HOME}/.myshell/dotfiles/neofetch.conf" "${HOME}/.config/neofetch/
 sudo rsync -ahzc "${HOME}/.myshell/dotfiles/neofetch.conf" "/root/.config/neofetch/config.conf" || exit 100
 
 echo "* autosuggestions.."
-git -C ${ZSH_CUSTOM:-${HOME}/.oh-my-zsh/custom}/plugins/zsh-autosuggestions pull || exit 100
-[[ -d "/root/.oh-my-zsh/custom/plugins/zsh-autosuggestions" ]] && sudo git -C ${ZSH_CUSTOM:-/root/.oh-my-zsh/custom}/plugins/zsh-autosuggestions pull
+git -C "${ZSH_CUSTOM:-${HOME}/.oh-my-zsh/custom}/plugins/zsh-autosuggestions" pull || exit 100
+if [[ -d "/root/.oh-my-zsh/custom/plugins/zsh-autosuggestions" ]]; then
+  sudo git -C "/root/.oh-my-zsh/custom/plugins/zsh-autosuggestions" pull
+fi
 
 echo "* highlighting.."
-git -C ${ZSH_CUSTOM:-${HOME}/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting pull || exit 100
-[[ -d "/root/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting" ]] && sudo git -C ${ZSH_CUSTOM:-/root/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting pull
+git -C "${ZSH_CUSTOM:-${HOME}/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting" pull || exit 100
+if [[ -d "/root/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting" ]]; then
+  sudo git -C "/root/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting" pull
+fi
 
 # update icons for ls
-architecture=$(dpkg --print-architecture)
-case $architecture in
-armhf) echo "ARM detecterd, ignoring some configs" ;;
-*) sudo bash "${HOME}/.myshell/github/dpkg-github.sh" -a "$(dpkg --print-architecture)" -i lsd-rs/lsd ;;
+architecture="$(dpkg --print-architecture)"
+case "$architecture" in
+armhf) echo "ARM detected, ignoring some configs" ;;
+*) sudo bash "${HOME}/.myshell/github/dpkg-github.sh" -a "${architecture}" -i lsd-rs/lsd ;;
 esac
 
 echo "* starship.."
-sh -c "$(curl -fsSL https://starship.rs/install.sh)" || exit 100
+curl -fsSL https://starship.rs/install.sh | sh -s -- -y || exit 100
+mkdir -p "${HOME}/.config" || exit 100
+sudo mkdir -p "/root/.config" || exit 100
 cp "${SCRIPT_DIR}/starship/starship.toml" "${HOME}/.config/starship.toml" || exit 100
 sudo cp "${SCRIPT_DIR}/starship/starship.toml" "/root/.config/starship.toml" || exit 100
 
 echo "* fonts.."
 mkdir -p "${HOME}/.local/share/fonts" || exit 100
 font_tmp="$(mktemp -d)" || exit 100
-curl -fsSLo "${font_tmp}/JetBrainsMono.tar.xz" "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz" || { rm -rf "${font_tmp}"; exit 100; }
-tar -xJf "${font_tmp}/JetBrainsMono.tar.xz" -C "${HOME}/.local/share/fonts" --wildcards '*.ttf' || { rm -rf "${font_tmp}"; exit 100; }
-rm -rf "${font_tmp}"
+curl -fsSLo "${font_tmp}/JetBrainsMono.tar.xz" "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz" || exit 100
+tar -xJf "${font_tmp}/JetBrainsMono.tar.xz" -C "${HOME}/.local/share/fonts" --wildcards '*.ttf' || exit 100
+rm -rf -- "${font_tmp}"
+font_tmp=""
 fc-cache -f -v || exit 100
 
-[[ -f "${HOME}/.myshell/mods/update.sh" ]] && source "${HOME}/.myshell/mods/update.sh"
+if [[ -f "${HOME}/.myshell/mods/update.sh" ]]; then
+  source "${HOME}/.myshell/mods/update.sh"
+fi
 
 echo "
 **************************

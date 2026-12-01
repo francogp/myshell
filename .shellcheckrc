@@ -1,0 +1,6 @@
+# ShellCheck configuration for myshell
+shell=bash
+external-sources=true
+
+# Optional user mod scripts in mods/ may not exist on all hosts
+disable=SC1091

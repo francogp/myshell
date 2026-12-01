@@ -1,4 +1,4 @@
-$env:STARSHIP_DISTRO = "";
+﻿$env:STARSHIP_DISTRO = "";
 
 function updateShell {
     Set-Location ~/.myshell && pwsh update.ps1
@@ -19,12 +19,15 @@ function reinstallShell {
 Set-Alias -Name rshell -Value reinstallShell
 
 function getPublicIP {
-    Write-Output "$((Invoke-WebRequest -uri "http://ifconfig.me/ip").Content)";
+    Write-Output "$((Invoke-WebRequest -uri "https://ifconfig.me/ip").Content)";
 }
 
 Set-Alias -Name publicip -Value getPublicIP
 
 function Invoke-Starship-PreCommand {
+    $env:FREE_SPACE_RED = $null
+    $env:FREE_SPACE_YELLOW = $null
+    $env:FREE_SPACE_GREEN = $null
     $FREE_SPACE = Get-CimInstance -ClassName Win32_LogicalDisk | Where-Object -Property Name -EQ "$((get-location).Drive.Name):" | ForEach-Object { 100 - [math]::Round(($_.FreeSpace * 100) / $_.Size, 0) }
     if ( $FREE_SPACE -gt 95) {
         $env:FREE_SPACE_RED = "$FREE_SPACE%"
