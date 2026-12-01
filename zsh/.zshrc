@@ -210,35 +210,6 @@ case $_distro in
 *) alias uos='sudo apt-mark auto $(apt-mark showmanual | grep -E "^linux-([[:alpha:]]+-)+[[:digit:].]+-[^-]+(|-.+)$"); sudo apt update && sudo apt -y upgrade && sudo apt -y autoremove' ;;
 esac
 
-# set an icon based on the distro
-case $_distro in
-*kali*) ICON="ﴣ" ;;
-*neon*) ICON="" ;;
-*arch*) ICON="" ;;
-*debian*) ICON="" ;;
-*raspbian*) ICON="" ;;
-*ubuntu*) ICON="" ;;
-*elementary*) ICON="" ;;
-*fedora*) ICON="" ;;
-*coreos*) ICON="" ;;
-*gentoo*) ICON="" ;;
-*mageia*) ICON="" ;;
-*centos*) ICON="" ;;
-*opensuse* | *tumbleweed*) ICON="" ;;
-*sabayon*) ICON="" ;;
-*slackware*) ICON="" ;;
-*linuxmint*) ICON="" ;;
-*alpine*) ICON="" ;;
-*aosc*) ICON="" ;;
-*nixos*) ICON="" ;;
-*devuan*) ICON="" ;;
-*manjaro*) ICON="" ;;
-*rhel*) ICON="" ;;
-*) ICON="" ;;
-esac
-
-export STARSHIP_DISTRO="$ICON"
-
 function set_win_title() {
   echo -ne "\033]0;$USER@$HOST: $(basename "$PWD")\007"
 }

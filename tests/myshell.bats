@@ -81,3 +81,44 @@ EOF
 
   rm -rf -- "${mock_dir}"
 }
+
+@test "starship.toml is modernized and free of legacy NFv2 glyphs" {
+  local cfg="${REPO_ROOT}/starship/starship.toml"
+  grep -q '^\$schema' "$cfg" || grep -q '^"\$schema"' "$cfg"
+  grep -q '^\[os\]$' "$cfg"
+  grep -q '^\[line_break\]$' "$cfg"
+
+  ! grep -q 'command_timeout = 60000' "$cfg"
+  ! grep -q 'python_binary = "python"' "$cfg"
+  ! grep -q 'STARSHIP_DISTRO' "$cfg"
+  ! grep -q '' "$cfg"
+  ! grep -q 'ﴣ' "$cfg"
+}
+
+@test "zsh/.zshrc keeps alias uos and drops STARSHIP_DISTRO" {
+  grep -q 'alias uos=' "${REPO_ROOT}/zsh/.zshrc"
+  ! grep -q 'STARSHIP_DISTRO' "${REPO_ROOT}/zsh/.zshrc"
+  ! grep -q 'ﴣ' "${REPO_ROOT}/zsh/.zshrc"
+}
+
+@test "starship print-config and prompt succeed without warnings" {
+  if ! command -v starship >/dev/null 2>&1; then
+    skip "starship is not installed"
+  fi
+
+  local err_file
+  err_file="$(mktemp)"
+
+  run env TERM=xterm-256color STARSHIP_CONFIG="${REPO_ROOT}/starship/starship.toml" bash -c 'starship print-config >/dev/null 2>"$1"' _ "$err_file"
+  [ "$status" -eq 0 ]
+  [ ! -s "$err_file" ]
+
+  run env TERM=xterm-256color STARSHIP_CONFIG="${REPO_ROOT}/starship/starship.toml" bash -c 'starship prompt --status=0 --path="$1" 2>"$2"' _ "${REPO_ROOT}" "$err_file"
+  [ "$status" -eq 0 ]
+  [ ! -s "$err_file" ]
+  [[ "$output" == *"╭┤"* ]]
+  [[ "$output" == *"│"* ]]
+  [[ "$output" == *"╰─"* ]]
+
+  rm -f -- "$err_file"
+}

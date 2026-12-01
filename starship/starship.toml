@@ -1,107 +1,66 @@
-# ~/.config/starship.toml
+"$schema" = 'https://starship.rs/config-schema.json'
 
 # Inserts a blank line between shell prompts
 add_newline = true
 
-# Change command timeout from 500 to 1000 ms
-command_timeout = 60000
+# Timeout for commands executed by starship (ms) and directory scanning (ms)
+command_timeout = 2000
 scan_timeout = 200
 
-# Change the default prompt format
-format = """[╭┤](bold dimmed green) $env_var$memory_usage$battery$username$hostname
-[│](bold dimmed green)$time$shlvl$singularity$kubernetes$vcsh$git_branch$git_commit$git_state$git_metrics$git_status$hg_branch$docker_context$package$cmake$cobol$dart$deno$dotnet$elixir$elm$erlang$golang$helm$java$julia$kotlin$lua$nim$nodejs$ocaml$perl$php$pulumi$purescript$python$rlang$red$ruby$rust$scala$swift$terraform$vlang$vagrant$zig$nix_shell$conda$aws$gcloud$openstack$azure$crystal$custom$sudo$cmd_duration$jobs$directory
+# 3-line prompt layout; $all auto-discovers new modules inside Line 2
+format = """\
+[╭┤](bold dimmed green) $os$env_var$memory_usage$battery$username$hostname
+[│](bold dimmed green)$time$all$sudo$cmd_duration$jobs$directory
 [╰─](bold dimmed green)$status$character"""
 
-# Change the default prompt characters
-[character]
-error_symbol = "[‼️](bold red) "
-success_symbol = "[❯](bold green) "
+# ==============================================================================
+# Line 1 — Header (OS, disk, memory, battery, user@host)
+# ==============================================================================
 
-# Shows an icon that should be included by zshrc script based on the distribution or os
-[env_var.STARSHIP_DISTRO]
+[os]
 disabled = false
-format = '[$env_value](bold white)'
-variable = "STARSHIP_DISTRO"
+format = "[$symbol](bold white)"
+
+[os.symbols]
+Ubuntu = ""
+Debian = ""
+Arch = ""
+Fedora = ""
+Alpine = ""
+Kali = ""
+Mint = ""
+Manjaro = ""
+Redhat = ""
+CentOS = ""
+openSUSE = ""
+Gentoo = ""
+NixOS = ""
+Raspbian = ""
+Windows = ""
+Macos = ""
+Linux = ""
+Unknown = ""
 
 [env_var.FREE_SPACE_GREEN]
 disabled = false
 format = "[  ](dimmed green)💾[${env_value}](bold green)"
-variable = "FREE_SPACE_GREEN"
 
 [env_var.FREE_SPACE_YELLOW]
 disabled = false
 format = "[  ](dimmed green)💾[${env_value}](bold yellow)"
-variable = "FREE_SPACE_YELLOW"
 
 [env_var.FREE_SPACE_RED]
 disabled = false
 format = "[  ](dimmed green)💾[${env_value}](bold red)"
-variable = "FREE_SPACE_RED"
 
-# Shows the username
-[username]
+[memory_usage]
 disabled = false
-format = "[  ](dimmed green)[$user]($style)"
-show_always = true
-style_root = "bold red"
-style_user = "bold yellow"
-
-[hostname]
-disabled = false
-format = "[@$hostname](bold yellow)"
-ssh_only = false
-trim_at = ""
-
-[directory]
-format = " at [$path]($style)[$read_only]($read_only_style)"
-home_symbol = "🏠 ~"
-read_only = " 🔒 "
-read_only_style = "197"
-truncation_length = 3
-truncation_symbol = "…/"
-
-[shell]
-format = "[  ](dimmed green)[$indicator]($style)"
-fish_indicator = "fsh"
-powershell_indicator = "psh"
-zsh_indicator = 'zsh'
-bash_indicator = "bsh"
-cmd_indicator = "cmd"
-ion_indicator = "ion"
-tcsh_indicator = "tsh"
-xonsh_indicator = "xsh"
-nu_indicator = "nu"
-unknown_indicator = "mystery shell"
-disabled = true
-
-[status]
-disabled = false
-format = '[\[$symbol$common_meaning$signal_name$maybe_int\]]($style)'
-map_symbol = true
-recognize_signal_code = true
-pipestatus = true
-symbol = "❌"
-success_symbol = "✅"
-not_executable_symbol = "🚫"
-not_found_symbol = "🔍"
-sigint_symbol = "🧱"
-signal_symbol = "⚡"
-
-[time]
-disabled = false
-format = "🕙[$time]($style)"
-style = "yellow"
-time_format = "%T"
-utc_time_offset = "local"
-
-[cmd_duration]
-format = ' [\(⏳$duration\)]($style)'
-style = "bold yellow"
-min_time = 1000
+format = " [🐏${ram_pct} 💱${swap_pct}](bold green)"
+threshold = -1
 
 [battery]
-format = " [$symbol$percentage]($style)"
 disabled = false
+format = " [$symbol$percentage]($style)"
 
 [[battery.display]]
 threshold = 20
@@ -115,10 +74,32 @@ style = "bold yellow"
 threshold = 100
 style = "bold white"
 
-[memory_usage]
+[username]
 disabled = false
-format = " [🐏${ram_pct} 💱${swap_pct}](bold green)"
-threshold = -1
+format = "[  ](dimmed green)[$user]($style)"
+show_always = true
+style_root = "bold red"
+style_user = "bold yellow"
+
+[hostname]
+disabled = false
+format = "[@$hostname](bold yellow)"
+ssh_only = false
+trim_at = ""
+
+# ==============================================================================
+# Line 2 — Context, VCS, toolchains (via $all), sudo, duration, directory
+# ==============================================================================
+
+[line_break]
+disabled = true
+
+[time]
+disabled = false
+format = "🕙[$time]($style)"
+style = "yellow"
+time_format = "%T"
+utc_time_offset = "local"
 
 [package]
 format = " [$symbol$version]($style)"
@@ -129,7 +110,7 @@ format = " on [$symbol$branch]($style)"
 style = "bold green"
 symbol = "🌱"
 truncation_length = 30
-truncation_symbol = "…/"
+truncation_symbol = "…"
 
 [git_status]
 conflicted = "🚩"
@@ -162,171 +143,52 @@ format = ' [+$added]($added_style)/[-$deleted]($deleted_style)'
 format = " [$symbol$context]($style)"
 symbol = "🐳"
 
-[sudo]
-format = " [as $symbol]($style)"
-style = "bold green"
-symbol = "🧙"
-allow_windows = true
-disabled = false
-
-[lua]
-format = " via [$symbol($version )]($style)"
-symbol = "🌙"
-
-[java]
-format = " via [${symbol}(${version})]($style)"
-symbol = "☕"
+[python]
+format = ' via [${symbol}${pyenv_prefix}(${version} )(\($virtualenv\))]($style)'
+symbol = "🐍"
 
 [dotnet]
 format = " via [$symbol]($style)"
 symbol = ""
 heuristic = false
 
-[python]
-format = ' via [${symbol}${pyenv_prefix}(${version} )(\($virtualenv\))]($style)'
-python_binary = "python"
-symbol = "🐍"
-
-[nodejs]
-format = " via [$symbol$version]($style)"
+[sudo]
 disabled = false
-symbol = ""
+format = " [as $symbol]($style)"
+style = "bold green"
+symbol = "🧙"
+allow_windows = true
 
-[php]
-format = " via [$symbol($version)]($style)"
-symbol = "🐘"
+[cmd_duration]
+format = ' [\(⏳$duration\)]($style)'
+style = "bold yellow"
+min_time = 1000
 
-[cmake]
-format = " via [$symbol($version)]($style)"
-symbol = "△"
+[directory]
+format = " at [$path]($style)[$read_only]($read_only_style)"
+home_symbol = "🏠 ~"
+read_only = " 🔒 "
+read_only_style = "197"
+truncation_length = 3
+truncation_symbol = "…/"
 
-[cobol]
-format = " via [$symbol($version)]($style)"
-symbol = "⚙️"
+# ==============================================================================
+# Line 3 — Prompt status & character
+# ==============================================================================
 
-[conda]
-format = " via [$symbol($version)]($style)"
-symbol = "🅒"
+[status]
+disabled = false
+format = '[\[$symbol$common_meaning$signal_name$maybe_int\]]($style)'
+map_symbol = true
+recognize_signal_code = true
+pipestatus = true
+symbol = "❌"
+success_symbol = "✅"
+not_executable_symbol = "🚫"
+not_found_symbol = "🔍"
+sigint_symbol = "🧱"
+signal_symbol = "⚡"
 
-[crystal]
-format = " via [$symbol($version)]($style)"
-symbol = "🔮"
-
-[dart]
-format = " via [$symbol($version)]($style)"
-symbol = "🎯"
-
-[deno]
-format = " via [$symbol($version)]($style)"
-symbol = "🦕"
-
-[elixir]
-format = " via [$symbol($version)]($style)"
-symbol = "💧"
-
-[elm]
-format = " via [$symbol($version)]($style)"
-symbol = "🌳"
-
-[erlang]
-format = " via [$symbol($version)]($style)"
-symbol = ""
-
-[gcloud]
-format = ' on [$symbol$account(@$domain)(\($region\))]($style)'
-symbol = "☁️"
-
-[golang]
-format = " via [$symbol($version)]($style)"
-symbol = "🐹"
-
-[julia]
-format = " via [$symbol($version)]($style)"
-symbol = "ஃ"
-
-[kotlin]
-format = " via [$symbol($version)]($style)"
-symbol = "🅺"
-
-[kubernetes]
-format = ' [$symbol$context( \($namespace\))]($style) in'
-symbol = "☸"
-
-[hg_branch]
-format = ' on [$symbol$branch]($style)'
-symbol = ""
-
-[nim]
-format = " via [$symbol($version)]($style)"
-symbol = "👑"
-
-[nix_shell]
-format = ' via [$symbol$state( \($name\))]($style)'
-symbol = "❄️"
-
-[ocaml]
-format = ' via [$symbol($version )(\($switch_indicator$switch_name\))]($style)'
-symbol = "🐫"
-
-[openstack]
-format = " on [$symbol$cloud(\\($project\\))]($style)"
-symbol = "☁️"
-
-[perl]
-format = " via [$symbol($version)]($style)"
-symbol = "🐪"
-
-[pulumi]
-format = " via [$symbol$stack]($style)"
-symbol = ""
-
-[purescript]
-format = " via [$symbol($version)]($style)"
-symbol = "<=>"
-
-[rlang]
-format = " via [$symbol($version)]($style)"
-symbol = "📐"
-
-[red]
-format = " via [$symbol($version)]($style)"
-symbol = "🔺"
-
-[ruby]
-format = " via [$symbol($version)]($style)"
-symbol = "💎"
-
-[rust]
-format = " via [$symbol($version)]($style)"
-symbol = "🦀"
-
-[scala]
-format = " via [$symbol($version)]($style)"
-symbol = "🆂"
-
-[swift]
-format = " via [$symbol($version)]($style)"
-symbol = "🐦"
-
-[terraform]
-format = " via [$symbol$workspace]($style)"
-symbol = "💠"
-
-[vagrant]
-format = " via [$symbol($version)]($style)"
-symbol = "⍱"
-
-[vlang]
-format = " via [$symbol($version)]($style)"
-symbol = "V"
-
-[zig]
-format = " via [$symbol($version)]($style)"
-symbol = "↯"
-
-[helm]
-format = " via [$symbol($version)]($style)"
-symbol = "⎈"
-
-[vcsh]
-format = " vcsh [$symbol$repo]($style)"
+[character]
+error_symbol = "[‼️](bold red) "
+success_symbol = "[❯](bold green) "

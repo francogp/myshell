@@ -1,6 +1,4 @@
-﻿$env:STARSHIP_DISTRO = "";
-
-function updateShell {
+﻿function updateShell {
     Set-Location ~/.myshell && pwsh update.ps1
 }
 
