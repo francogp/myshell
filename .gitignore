@@ -800,3 +800,8 @@ flycheck_*.el
 ### my cache
 .myCache
 mods
+
+### Agent skills & local editor
+.agents/
+skills-lock.json
+.vscode/
