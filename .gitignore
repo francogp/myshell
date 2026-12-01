@@ -805,3 +805,4 @@ mods
 .agents/
 skills-lock.json
 .vscode/
+.idea/
