@@ -28,7 +28,7 @@ git -C ${ZSH_CUSTOM:-${HOME}/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting 
 architecture=$(dpkg --print-architecture)
 case $architecture in
 armhf) echo "ARM detecterd, ignoring some configs" ;;
-*) sudo bash "${HOME}/.myshell/github/dpkg-github.sh" -a "$(dpkg --print-architecture)" -i Peltoche/lsd ;;
+*) sudo bash "${HOME}/.myshell/github/dpkg-github.sh" -a "$(dpkg --print-architecture)" -i lsd-rs/lsd ;;
 esac
 
 echo "* starship.."
@@ -37,10 +37,11 @@ cp "${SCRIPT_DIR}/starship/starship.toml" "${HOME}/.config/starship.toml" || exi
 sudo cp "${SCRIPT_DIR}/starship/starship.toml" "/root/.config/starship.toml" || exit 100
 
 echo "* fonts.."
-mkdir -p ~/.local/share/fonts && cd ~/.local/share/fonts || exit 100
-# curl -fLo "JetBrains Mono Regular Nerd Font Mono.ttf" https://github.com/ryanoasis/nerd-fonts/blob/master/patched-fonts/JetBrainsMono/Ligatures/Regular/JetBrainsMonoNerdFont-Regular.ttf || exit 100
-# curl -fLo "JetBrains Mono Regular Nerd Font Mono Regular.ttf" https://github.com/ryanoasis/nerd-fonts/blob/master/patched-fonts/JetBrainsMono/Ligatures/Regular/JetBrainsMonoNerdFontMono-Regular.ttf || exit 100
-# curl -fLo "JetBrains Mono Regular Nerd Font Mono Propo Regular.ttf" https://github.com/ryanoasis/nerd-fonts/blob/master/patched-fonts/JetBrainsMono/Ligatures/Regular/JetBrainsMonoNerdFontPropo-Regular.ttf || exit 100
+mkdir -p "${HOME}/.local/share/fonts" || exit 100
+font_tmp="$(mktemp -d)" || exit 100
+curl -fsSLo "${font_tmp}/JetBrainsMono.tar.xz" "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz" || { rm -rf "${font_tmp}"; exit 100; }
+tar -xJf "${font_tmp}/JetBrainsMono.tar.xz" -C "${HOME}/.local/share/fonts" --wildcards '*.ttf' || { rm -rf "${font_tmp}"; exit 100; }
+rm -rf "${font_tmp}"
 fc-cache -f -v || exit 100
 
 [[ -f "${HOME}/.myshell/mods/update.sh" ]] && source "${HOME}/.myshell/mods/update.sh"

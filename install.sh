@@ -40,7 +40,7 @@ sudo apt update && sudo apt install -y curl git zsh dnsutils rsync build-essenti
 architecture=$(dpkg --print-architecture)
 case $architecture in
 armhf) echo "ARM detecterd, ignoring some configs" ;;
-*) sudo bash "${HOME}/.myshell/github/dpkg-github.sh" -a "$(dpkg --print-architecture)" -i Peltoche/lsd ;;
+*) sudo bash "${HOME}/.myshell/github/dpkg-github.sh" -a "$(dpkg --print-architecture)" -i lsd-rs/lsd ;;
 esac
 
 # fix for old ubuntu fzf

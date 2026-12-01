@@ -29,13 +29,19 @@ function out() {
 function get_latest_release_urls() {
     local url="https://api.github.com/repos/${1}/releases/latest"
 
-    curl -s "$url" | grep browser_ | cut -d\" -f4 | grep deb
+    curl -fsSL "$url" | grep browser_ | cut -d\" -f4 | grep deb
 }
 
 function get_latest_release_url() {
     out "${purp}Querying Github for latest release.${reset}"
 
-    local release="$(get_latest_release_urls "$1" | grep ${arch} | grep -v musl)"
+    local release
+    release="$(get_latest_release_urls "$1" | grep -E "_${arch}\.deb$" | grep -v musl | head -n 1)"
+
+    if [[ -z "$release" ]]; then
+        out "${red}No matching .deb release found for ${1} (${arch})${reset}"
+        return 1
+    fi
 
     local filename="${release##*/}"
 
@@ -45,14 +51,21 @@ function get_latest_release_url() {
 }
 
 function download_latest_deb() {
-    local url="$(get_latest_release_url "$1")"
+    local url
+    url="$(get_latest_release_url "$1")" || return 1
+
+    if [[ -z "$url" ]]; then
+        out "${red}Empty download URL for ${1}${reset}"
+        return 1
+    fi
+
     local filename="${url##*/}"
     local deb="$temp_dir/$filename"
 
     if ! [[ -f "$deb" ]]; then
         out "${blue}Downloading...${reset}"
 
-        curl -sLo "$deb" "$url"
+        curl -fsSLo "$deb" "$url"
 
         out "${cyan}Saved to ${deb}${reset}"
     fi
