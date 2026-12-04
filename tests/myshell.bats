@@ -79,6 +79,20 @@ EOF
   [ "$status" -eq 0 ]
   [ "$output" = "1.2.0" ]
 
+  cat >"${mock_dir}/dpkg-deb" <<'EOF'
+#!/usr/bin/env bash
+echo "Allowed types: gzip, xz, none."
+EOF
+  chmod +x "${mock_dir}/dpkg-deb"
+
+  run env PATH="${mock_dir}:${PATH}" bash "${REPO_ROOT}/github/dpkg-github.sh" -a amd64 -u lsd-rs/lsd
+  [ "$status" -eq 0 ]
+  [ "$output" = "https://github.com/lsd-rs/lsd/releases/download/v1.2.0/lsd_1.2.0_amd64_xz.deb" ]
+
+  run env PATH="${mock_dir}:${PATH}" bash "${REPO_ROOT}/github/dpkg-github.sh" -a amd64 -v lsd-rs/lsd
+  [ "$status" -eq 0 ]
+  [ "$output" = "1.2.0" ]
+
   rm -rf -- "${mock_dir}"
 }
 

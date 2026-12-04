@@ -32,6 +32,16 @@ function out() {
     fi
 }
 
+function dpkg_supports_zstd() {
+    dpkg-deb --help 2>/dev/null | grep -qi 'zstd'
+}
+
+function extract_deb_version() {
+    local filename="$1"
+    local rest="${filename#*_}"
+    echo "${rest%%_*}"
+}
+
 function get_latest_release_urls() {
     local url="https://api.github.com/repos/${1}/releases/latest"
 
@@ -41,8 +51,17 @@ function get_latest_release_urls() {
 function get_latest_release_url() {
     out "${purp}Querying Github for latest release.${reset}"
 
-    local release
-    release="$(get_latest_release_urls "$1" | grep -E "_${arch}\.deb$" | grep -v musl | head -n 1)"
+    local urls
+    urls="$(get_latest_release_urls "$1" | grep -v musl || true)"
+
+    local release=""
+    if ! dpkg_supports_zstd; then
+        release="$(echo "$urls" | grep -E "_${arch}_xz\.deb$" | head -n 1 || true)"
+    fi
+
+    if [[ -z "$release" ]]; then
+        release="$(echo "$urls" | grep -E "_${arch}\.deb$" | head -n 1 || true)"
+    fi
 
     if [[ -z "$release" ]]; then
         out "${red}No matching .deb release found for ${1} (${arch})${reset}"
@@ -56,15 +75,8 @@ function get_latest_release_url() {
     echo "$release"
 }
 
-function download_latest_deb() {
-    local url
-    url="$(get_latest_release_url "$1")" || return 1
-
-    if [[ -z "$url" ]]; then
-        out "${red}Empty download URL for ${1}${reset}"
-        return 1
-    fi
-
+function download_deb_from_url() {
+    local url="$1"
     local filename="${url##*/}"
     local deb="$temp_dir/$filename"
 
@@ -79,6 +91,18 @@ function download_latest_deb() {
     echo "$deb"
 }
 
+function download_latest_deb() {
+    local url
+    url="$(get_latest_release_url "$1")" || return 1
+
+    if [[ -z "$url" ]]; then
+        out "${red}Empty download URL for ${1}${reset}"
+        return 1
+    fi
+
+    download_deb_from_url "$url"
+}
+
 function install_from_github() {
     out "${yellow}Fetching .deb for ${1}${reset}"
 
@@ -90,8 +114,8 @@ function install_from_github() {
 
     local filename="${url##*/}"
     local pkg_name="${filename%%_*}"
-    local packver="${filename%_*}"
-    local latest_ver="${packver#*_}"
+    local latest_ver
+    latest_ver="$(extract_deb_version "$filename")"
     local installed_ver
     installed_ver="$(dpkg-query -W -f='${Version}' "$pkg_name" 2>/dev/null || true)"
 
@@ -101,7 +125,7 @@ function install_from_github() {
     fi
 
     local path_to_deb
-    path_to_deb="$(download_latest_deb "$1")" || return 1
+    path_to_deb="$(download_deb_from_url "$url")" || return 1
     sudo dpkg -i "$path_to_deb"
 }
 
@@ -109,9 +133,8 @@ function get_latest_deb_version() {
     local url
     url="$(get_latest_release_url "$1")" || return 1
     local filename="${url##*/}"
-    local packver="${filename%_*}"
 
-    echo "${packver#*_}"
+    extract_deb_version "$filename"
 }
 
 function usage {
