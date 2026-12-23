@@ -206,8 +206,16 @@ fi
 
 # update alias
 case $_distro in
-*neon*) alias uos='sudo apt-mark auto $(apt-mark showmanual | grep -E "^linux-([[:alpha:]]+-)+[[:digit:].]+-[^-]+(|-.+)$"); sudo pkcon refresh && sudo pkcon -y update' ;;
-*) alias uos='sudo apt-mark auto $(apt-mark showmanual | grep -E "^linux-([[:alpha:]]+-)+[[:digit:].]+-[^-]+(|-.+)$"); sudo apt update && sudo apt -y upgrade && sudo apt -y autoremove' ;;
+*neon*)
+  if (( $+commands[pkcon] )); then
+    alias uos='apt-mark showmanual | grep -E "^linux-([[:alpha:]]+-)+[[:digit:].]+-[^-]+(|-.+)$" | xargs -r sudo apt-mark auto; sudo pkcon refresh && sudo pkcon -y update'
+  else
+    alias uos='apt-mark showmanual | grep -E "^linux-([[:alpha:]]+-)+[[:digit:].]+-[^-]+(|-.+)$" | xargs -r sudo apt-mark auto; sudo apt update && sudo apt -y full-upgrade && sudo apt -y autoremove'
+  fi
+  ;;
+*)
+  alias uos='apt-mark showmanual | grep -E "^linux-([[:alpha:]]+-)+[[:digit:].]+-[^-]+(|-.+)$" | xargs -r sudo apt-mark auto; sudo apt update && sudo apt -y upgrade && sudo apt -y autoremove'
+  ;;
 esac
 
 function set_win_title() {
